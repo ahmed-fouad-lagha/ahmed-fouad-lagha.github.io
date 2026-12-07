@@ -7,7 +7,7 @@ cnzz_analytics.html
 papers.html
 .jekyll-cache
 .bundle/
-vendor/bundle/
+vendor/
 
 # LaTeX build artifacts
 *.aux
