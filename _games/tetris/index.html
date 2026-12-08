@@ -30,6 +30,6 @@ Code adapted from https://github.com/Aerolab/blockrain.js, under <a href="https:
         $(".game").width($(".game").height() * 0.6);
     };
     resize();
-    window.onresize = resize;
+    window.addEventListener('resize', resize);
     $('.game').blockrain();
 </script>

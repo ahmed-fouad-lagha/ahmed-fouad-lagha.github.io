@@ -2,31 +2,11 @@
 ---
 
 /*
-
-This is the JS file for the Windows widgets, which include
- - Run
- - About/WinVer
-
-and also contains the Win95Emu Debug window.
-
-WARNING: Requires, and must be loaded AFTER, win95.js
-
-Widgets: unresizable windows that may or may not have a taskbar button and/or titlebar icon.
-
-----
-
-TODO: see if dynamically side-loading js files is possible (create a debug.js for the debug wizard)
-
-remove classses in widgets.css
-
-TODO: create widgetjs folder (or another name) and create a run.js inside it (and include it, ln 91)
-
-fix window spawn positioning bug and get the 'open' and 'cancel' buttons to work on the run dialog
-
+This file provides Windows-style widgets (Run, Winver, and error dialogs).
+Requires win95.js to be loaded first.
 */
 
 $( document ).ready(function(){
-    //console.log("Widget Creation Syntax: makeWidget('Icon URL/False', 'Window Title', 'HTML', Taskbar Boolean, Minimize Boolean, Question Boolean, Center Boolean, Width, Height, 'Custom Class');");
     $('#win_start_tli_run').on('click', function() {
         run(true);
     });
@@ -95,15 +75,25 @@ function makeWidget(icon, title, html, taskbar, min, ques, center, wid, hei, cus
     }
 }
 
+var activeRunWindow = null;
+var runReturnFocusTo = null;
+
 function run(start) { // the run box
-    // toggle Start menu if launched from there
+    if($('.win_wid_run_dialog').length) {
+        var existing = $('.win_wid_run_dialog').last().attr('id');
+        if(existing) {
+            switchTo(existing.split('_')[1]);
+            $('#win_wid_run_input').focus();
+        }
+        return;
+    }
+    runReturnFocusTo = start ? document.getElementById('win_start_button') : document.activeElement;
+    // close Start menu if launched from there
     if(start == true) {
-        $( "#win_start" ).toggle(0, function(){
-            $( ".win_titlebar" ).toggleClass( "win_titb_start" );
-            $( ".win_tb_button" ).toggleClass( "win_tb_button_start" );
-            $( "#win_start_button" ).toggleClass( "win_start_button_depressed" );
-            $( "#win_start_button" ).attr("aria-expanded", $( "#win_start" ).is(":visible") ? "true" : "false");
-        });
+        $( "#win_start" ).hide();
+        $( ".win_titlebar" ).removeClass( "win_titb_start" );
+        $( ".win_tb_button" ).removeClass( "win_tb_button_start" );
+        $( "#win_start_button" ).removeClass( "win_start_button_depressed" ).attr("aria-expanded", "false");
     }
     // load run.js once when needed
     var runJsSrc = "{{ '/assets/js/run.js' | relative_url }}";
@@ -116,7 +106,8 @@ function run(start) { // the run box
         var sec6 = 'Browse...</button> </div>';
         var widgetHTML = sec1 + sec2 + sec3 + sec4 + sec5 + sec6; // combine html code
         makeWidget(false, 'Run', widgetHTML, true, false, false, false, 340, 140, 'win_wid_run_dialog');
-        $( '#win_wid_run_input' ).focus();
+        activeRunWindow = window_set;
+        $( '#win_wid_run_input' ).trigger('focus').trigger('select');
         $( '#win_wid_run_input' ).on('input', function() {
             var tbVal = $( '#win_wid_run_input' ).val();
             $( '#win_wid_run_obutton' ).prop('disabled', tbVal.length === 0);
@@ -125,7 +116,15 @@ function run(start) { // the run box
             if(event.key === 'Enter') {
                 event.preventDefault();
                 runOK();
+            } else if(event.key === 'Escape') {
+                event.preventDefault();
+                runCancel();
             }
+        });
+        $( '#window_' + activeRunWindow ).on('mouseup', '.win_titb_close', function(event) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            runCancel();
         });
         $( '#win_wid_run_obutton' ).on('click', runOK);
         $( '#win_wid_run_cancel' ).on('click', runCancel);
@@ -133,12 +132,35 @@ function run(start) { // the run box
     }
     if(typeof aliasRun === 'function') {
         openRunDialog();
-    } else if($("script[data-run-js='true']").length === 0) {
-        var runJsLink = $("<script>").attr({ src: runJsSrc, "data-run-js": "true" });
-        runJsLink.on('load', openRunDialog);
-        $("head").append(runJsLink);
     } else {
-        $("script[data-run-js='true']").one('load', openRunDialog);
+        var existing = document.querySelector("script[data-run-js='true']");
+        if(!existing) {
+            var runJsLink = document.createElement('script');
+            runJsLink.src = runJsSrc;
+            runJsLink.dataset.runJs = 'true';
+            runJsLink.addEventListener('load', function() {
+                runJsLink.dataset.loaded = 'true';
+                openRunDialog();
+            }, { once: true });
+            runJsLink.onerror = function() {
+                windowsError(1, "Error", "Could not load Run command handler.");
+            };
+            document.head.appendChild(runJsLink);
+        } else if (existing.dataset.loaded === 'true') {
+            openRunDialog();
+        } else {
+            existing.addEventListener('load', function() {
+                existing.dataset.loaded = 'true';
+                openRunDialog();
+            }, { once: true });
+            // Fallback if the script already finished loading before this listener was attached.
+            setTimeout(function() {
+                if(typeof aliasRun === 'function' && !$('.win_wid_run_dialog').length) {
+                    existing.dataset.loaded = 'true';
+                    openRunDialog();
+                }
+            }, 150);
+        }
     }
 }
 function runOK() {
@@ -150,15 +172,22 @@ function runCancel() {
     runClose();
 }
 function runBrowse() {
-    // this is just a placeholder for if/when we can browse for "executables"
+    // Placeholder for a future file picker.
 }
 function runClose() {
-    // get the grandparent of the placeholder div (aka: win_window)
-    var win_id = $( ".win_wid_run_tgt" ).parent().parent().attr('id');
-    // start refining the window_id retrieved above and execute windowClose()
-    var win_id_splt = win_id.split("_");
-    var win_num = win_id_splt[1];
-    windowClose(win_num);
+    var winNum = activeRunWindow;
+    if (winNum === null) {
+        var win_id = $( ".win_wid_run_tgt" ).last().parent().parent().attr('id');
+        if(win_id) winNum = parseInt(win_id.split("_")[1], 10);
+    }
+    if (winNum !== null && !isNaN(winNum)) {
+        windowClose(winNum);
+    }
+    activeRunWindow = null;
+    if(runReturnFocusTo && typeof runReturnFocusTo.focus === 'function') {
+        runReturnFocusTo.focus();
+    }
+    runReturnFocusTo = null;
 }
 /* WINVER DIALOG FUNCTION */
 function winverStart() {

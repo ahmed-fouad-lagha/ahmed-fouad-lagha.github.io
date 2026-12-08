@@ -32,21 +32,14 @@ WARNING: All CSS in this document will run ROOT LEVEL in the emulator.
     border-image-source: url($url + "/assets/img/border.png");
     /*display: none;*/
     position: absolute !important; /* must be important because jQuery UI will set it to rel and bad things will happen */
+    z-index: 500;
 }
 /* THE RUN DIALOG */
 .win_wid_run_dialog {
-    /*left: 8px !important;
-    bottom: 8px !important;*/
-    position: absolute !important;    
-    border-image-slice: 4 4 4 4;
-    border-image-width: 4px 4px 4px 4px;
-    border-image-outset: 4px 4px 4px 4px;
-    border-image-repeat: stretch stretch;
-    border-image-source: url($url + "/assets/img/border.png");
-    /*display: none;*/
-    position: absolute !important; /* must be important because jQuery UI will set it to rel and bad things will happen */
-    left: 8px;
-    bottom: 8px !important;
+    position: fixed !important;
+    left: 12px;
+    top: auto;
+    bottom: 40px !important; /* keep clear of taskbar */
     padding: 0px;
 }
 #win_wid_run_tgt {
@@ -86,32 +79,41 @@ WARNING: All CSS in this document will run ROOT LEVEL in the emulator.
     right: 12px;
     top: 66px;
 }
-#win_wid_run_obutton {
-    position: absolute;
-    width: 75px;
-    height: 23px;
-    right: 174px;
-    bottom: 14px;
-    font-family: "Microsoft Sans Serif";
-    font-size: 8pt;
-}
-.win_wid_run_cbutton {
-    position: absolute;
-    width: 75px;
-    height: 23px;
-    right: 93px;
-    bottom: 14px;
-    font-family: "Microsoft Sans Serif";
-    font-size: 8pt;
-}
+#win_wid_run_obutton,
+.win_wid_run_cbutton,
 .win_wid_run_bbutton {
     position: absolute;
-    height: 23px;
     width: 75px;
-    right: 12px;
+    height: 23px;
     bottom: 14px;
     font-family: "Microsoft Sans Serif";
     font-size: 8pt;
+    background: #C0C0C0;
+    color: #000;
+    border-top: 1px solid #fff;
+    border-left: 1px solid #fff;
+    border-right: 1px solid #000;
+    border-bottom: 1px solid #000;
+    box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080;
+    padding: 0;
+    appearance: none;
+}
+#win_wid_run_obutton { right: 174px; }
+.win_wid_run_cbutton { right: 93px; }
+.win_wid_run_bbutton { right: 12px; }
+#win_wid_run_obutton:active:not(:disabled),
+.win_wid_run_cbutton:active,
+.win_wid_run_bbutton:active {
+    border-top: 1px solid #000;
+    border-left: 1px solid #000;
+    border-right: 1px solid #fff;
+    border-bottom: 1px solid #fff;
+    box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #dfdfdf;
+    padding-top: 1px;
+}
+#win_wid_run_obutton:disabled {
+    color: #808080;
+    text-shadow: 1px 1px 0 #fff;
 }
 /* WINVER DIALOG */
 #win_wid_winver_container {
@@ -138,12 +140,39 @@ WARNING: All CSS in this document will run ROOT LEVEL in the emulator.
 #win_wid_winver_copy {
     top: 79px;
 }
+#win_wid_winver_ok,
+.win_wid_error_close {
+    font-family: "Microsoft Sans Serif";
+    font-size: 8pt;
+    background: #C0C0C0;
+    color: #000;
+    border-top: 1px solid #fff;
+    border-left: 1px solid #fff;
+    border-right: 1px solid #000;
+    border-bottom: 1px solid #000;
+    box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080;
+    appearance: none;
+}
 #win_wid_winver_ok {
     position: absolute;
     width: 48px;
     height: 26px;
     bottom: 8px;
     left: 126px;
+}
+.win_wid_error_close {
+    min-width: 75px;
+    height: 23px;
+    margin-bottom: 10px;
+}
+#win_wid_winver_ok:active,
+.win_wid_error_close:active {
+    border-top: 1px solid #000;
+    border-left: 1px solid #000;
+    border-right: 1px solid #fff;
+    border-bottom: 1px solid #fff;
+    box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #dfdfdf;
+    padding-top: 1px;
 }
 /* error dialog */
 .win_wid_error_container {

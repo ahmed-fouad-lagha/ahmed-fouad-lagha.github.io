@@ -36,7 +36,32 @@
     {% if current_collection == "blogs" %}
         <script src="{{ '/assets/js/anchor_links.js' | relative_url }}"></script>
     {% endif %}
-    {% include desktop-sidebar.html %}
+    {% if page.title %}
+        {% include desktop-sidebar.html %}
+    {% else %}
+        <nav class="desktop_icons" aria-label="Desktop shortcuts">
+            <a class="desktop_icon" href="{{ '/bio/' | relative_url }}">
+                <img src="{{ '/assets/img/mycomputer.png' | relative_url }}" alt="" />
+                <span>Bio</span>
+            </a>
+            <a class="desktop_icon" href="{{ '/publications/' | relative_url }}">
+                <img src="{{ '/assets/img/documents24.png' | relative_url }}" alt="" />
+                <span>Publications</span>
+            </a>
+            <a class="desktop_icon" href="{{ '/blogs/' | relative_url }}">
+                <img src="{{ '/assets/img/documents24.png' | relative_url }}" alt="" />
+                <span>Blogs</span>
+            </a>
+            <a class="desktop_icon" href="{{ '/cv/' | relative_url }}">
+                <img src="{{ '/assets/img/file.png' | relative_url }}" alt="" />
+                <span>CV</span>
+            </a>
+            <a class="desktop_icon" href="{{ '/games/' | relative_url }}">
+                <img src="{{ '/assets/img/programs24.png' | relative_url }}" alt="" />
+                <span>Games</span>
+            </a>
+        </nav>
+    {% endif %}
     {% if page.title %}
         <main class="content{% if page.class == "home_page" %} home_content{% endif %}">
             {% unless page.class == "home_page" %}

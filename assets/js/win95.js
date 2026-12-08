@@ -2,19 +2,12 @@
 ---
 
 /*
-	--- NOTES ---
-
-- the window dragging class is now 'win_drag' and not 'win_window'
-
-BUGS TO BE FIXED:
-=================
- - start button needs to deactivate all windows and taskbar buttons
-
+Notes:
+- The window dragging class is 'win_drag' (not 'win_window').
 */
 
 // GLOBAL VARIABLES
 var window_set = 0; // must be set to zero for proper function of the window generator
-var debug = false; // debug variable, set to true for console output
 var titbHeight = 18; // titlebar height in pixels
 var defaultImage = "{{ '/assets/img/file.ico' | relative_url }}"; // default taskbar and titlebar icon (16 x 16)
 
@@ -25,24 +18,48 @@ $( document ).ready(function(){
         $('head').append('<link rel="stylesheet" type="text/css" href="{{ '/assets/css/webkit.css' | relative_url }}">');
     }
     /* Start Menu Function */
-    $( "#win_start_button" ).click(function(){
-        $( "#win_start" ).toggle(0, function(){
-            $( ".win_titlebar" ).toggleClass( "win_titb_start" );
-            $( ".win_tb_button" ).toggleClass( "win_tb_button_start" );
-            $( "#win_start_button" ).toggleClass( "win_start_button_depressed" );
-            $( "#win_start_button" ).attr("aria-expanded", $( "#win_start" ).is(":visible") ? "true" : "false");
-            // START MENU DESELECTION BY CLICKING OUTSIDE OF START MENU
-            /*if($("#win_start_button").hasClass("win_start_button_depressed") == true) {
-                $(document).click(function(event) {
-                    if(!$(event.target).closest('#win_start').length) {
-                        // put hide code here
-                        $( ".win_titlebar" ).toggleClass( "win_titb_start" );
-                        $( ".win_tb_button" ).toggleClass( "win_tb_button_start" );
-                        $( "#win_start_button" ).toggleClass( "win_start_button_depressed" );
-                    }        
-                })
-            }*/
-        });
+    function closeStartMenu() {
+        if(!$( "#win_start" ).is(":visible")) return;
+        $( "#win_start" ).hide();
+        $( ".win_titlebar" ).removeClass( "win_titb_start" );
+        $( ".win_tb_button" ).removeClass( "win_tb_button_start" );
+        $( "#win_start_button" ).removeClass( "win_start_button_depressed" ).attr("aria-expanded", "false");
+    }
+    function openStartMenu() {
+        $( "#win_start" ).show();
+        $( ".win_titlebar" ).addClass( "win_titb_start" );
+        $( ".win_tb_button" ).addClass( "win_tb_button_start" );
+        $( "#win_start_button" ).addClass( "win_start_button_depressed" ).attr("aria-expanded", "true");
+    }
+    $( "#win_start_button" ).click(function(event){
+        event.stopPropagation();
+        if($( "#win_start" ).is(":visible")) {
+            closeStartMenu();
+        } else {
+            openStartMenu();
+        }
+    });
+    $(document).on('click', function(event) {
+        if(!$(event.target).closest('#win_start, #win_start_button').length) {
+            closeStartMenu();
+        }
+    });
+    $(document).on('keydown', function(event) {
+        if(event.key === 'Escape') {
+            if($('#win_start').is(':visible')) {
+                closeStartMenu();
+                $('#win_start_button').focus();
+                return;
+            }
+            var activeWindow = $('.win_window.win_window_active').last();
+            if(activeWindow.length) {
+                if(activeWindow.hasClass('win_wid_run_dialog') && typeof runClose === 'function') {
+                    runClose();
+                } else {
+                    windowClose(activeWindow.attr('id').split('_')[1]);
+                }
+            }
+        }
     });
     /* minimize, maximize, close buttons */
     // MINIMIZE BUTTON
@@ -124,29 +141,24 @@ $( document ).ready(function(){
     })
     // WINDOW DRAGGING FUNCTION
     $( "#win_container" ).on('mouseover', function() {
-        //$( this ).parent().draggable();
-        $( ".win_drag" ).draggable({ 
+        $( ".win_drag:not(.ui-draggable)" ).draggable({ 
             handle: ".win_titlebar", 
             scroll: false,
             start: function() { // switches to window being dragged
-                var win_id = $( this ).attr("id") // #window_(num)
-                var win_id_splt = win_id.split("_");
-                var win_num = win_id_splt[1];
+                var win_num = $( this ).attr("id").split("_")[1];
                 switchTo(win_num);
             }
         });
     });
     // WINDOW RESIZE FUNCTION
     $( "#win_container" ).on('mouseover', function() {
-        $( ".win_window" ).resizable({
+        $( ".win_window:not(.nores):not(.ui-resizable)" ).resizable({
             handles: "all",
             minHeight: 150,
             minWidth: 150,
             cancel: ".nores",
             start: function() { // switches to window being dragged
-                var win_id = $( this ).attr("id") // #window_(num)
-                var win_id_splt = win_id.split("_");
-                var win_num = win_id_splt[1];
+                var win_num = $( this ).attr("id").split("_")[1];
                 switchTo(win_num);
             }
         });
@@ -157,35 +169,33 @@ $( document ).ready(function(){
 // WINDOW CREATION FUNCTION
 function makeWindow(icon, title, frameurl, taskbar, res, wid, hei) { /* IT WORKS!!! What's the catch? */
     window_set++;
-    // Add titlebar height to window height
-    var winHeight = hei + titbHeight;
+    var safeTitle = $('<div>').text(title || '').html();
+    var sec1, sec2, sec3;
     // split window HTML into sections to allow concatenation
     if(res != false) { // window is resizable
-        var sec1 = '<div class="win_window win_drag" id="window_';
-        var sec2 = '" style="width: ' + wid + 'px; height: ' + hei + 'px;"';
-        var sec3 = '><div class="win_titlebar win_titb_active" id="win_titb_';
+        sec1 = '<div class="win_window win_drag" id="window_';
+        sec2 = '" style="width: ' + wid + 'px; height: ' + hei + 'px;"';
+        sec3 = '><div class="win_titlebar win_titb_active" id="win_titb_';
     } else { // window is not resizable
-        var sec1 = '<div class="win_window nores" id="window_';
-        var sec2 = '" style="width: ' + wid + 'px; height: ' + hei + 'px;"';
-        var sec3 = '><div class="win_titlebar win_titb_active nores" id="win_titb_';
+        sec1 = '<div class="win_window nores" id="window_';
+        sec2 = '" style="width: ' + wid + 'px; height: ' + hei + 'px;"';
+        sec3 = '><div class="win_titlebar win_titb_active nores" id="win_titb_';
     }
     var sec4 = '"><div class="win_titb_icon"><img src="';
     var sec5 = '" onerror="this.src = defaultImage"></div><div class="win_titb_text">';
     var sec6 = '</div><div class="win_titb_controls" id="win_windc_'
     // determine Window control type
+    var sec7;
     if(res != false && taskbar != false) { // all buttons
-        var sec7 = '"><img src="{{ '/assets/img/min.png' | relative_url }}" class="win_titb_min"><img src="{{ '/assets/img/max.png' | relative_url }}" class="win_titb_max"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close"></div></div></div>';
+        sec7 = '"><img src="{{ '/assets/img/min.png' | relative_url }}" class="win_titb_min" alt="Minimize"><img src="{{ '/assets/img/max.png' | relative_url }}" class="win_titb_max" alt="Maximize"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" alt="Close"></div></div></div>';
     } else if(res == false && taskbar == false) { // only close
-        var sec7 = '"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close"></div></div></div>';
+        sec7 = '"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" alt="Close"></div></div></div>';
     } else if (res == false) { // max. shaded out
-        var sec7 = '"><img src="{{ '/assets/img/min.png' | relative_url }}" class="win_titb_min"><img src="{{ '/assets/img/max_disabled.png' | relative_url }}" class="win_titb_max_dis"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close"></div></div></div>';
+        sec7 = '"><img src="{{ '/assets/img/min.png' | relative_url }}" class="win_titb_min" alt="Minimize"><img src="{{ '/assets/img/max_disabled.png' | relative_url }}" class="win_titb_max_dis" alt="Maximize disabled"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" alt="Close"></div></div></div>';
     } else if (taskbar == false) { // no minimize button
-        var sec7 = '"><img src="{{ '/assets/img/max.png' | relative_url }}" class="win_titb_max"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close"></div></div></div>';
+        sec7 = '"><img src="{{ '/assets/img/max.png' | relative_url }}" class="win_titb_max" alt="Maximize"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" alt="Close"></div></div></div>';
     }
-    //var sec8 = '<iframe class="win_window_iframe" src="' + frameurl + '" id="win_window_' + window_set + '_iframe"></div>';
-    // merge strings into one variable for insertion into DOM
-    var insertHTML = sec1 + window_set + sec2 + window_set + sec3 + window_set + sec4 + icon + sec5 + title + sec6 + window_set + sec7;
-    //console.log(insertHTML);
+    var insertHTML = sec1 + window_set + sec2 + window_set + sec3 + window_set + sec4 + icon + sec5 + safeTitle + sec6 + window_set + sec7;
     $( '#win_placeholder' ).after( insertHTML );
     var window_id = '#window_' + window_set; // gets the ID of current window
     var titlebar_id = '#win_titb_' + window_set; // window id in titlebar format
@@ -196,17 +206,12 @@ function makeWindow(icon, title, frameurl, taskbar, res, wid, hei) { /* IT WORKS
         src: frameurl
     }).appendTo( window_id );
     // window active/inactive classes
-    $( '.win_window').removeClass( 'win_window_active' );
-    $( '.win_window').addClass( 'win_window_inactive' );
-    $( window_id ).removeClass('win_window_inactive');
-    $( window_id ).addClass('win_window_active');
+    $( '.win_window').removeClass( 'win_window_active' ).addClass( 'win_window_inactive' );
+    $( window_id ).removeClass('win_window_inactive').addClass('win_window_active');
     // titlebar active/inactive classes
-    $( '.win_titlebar').removeClass( 'win_titb_active' );
-    $( '.win_titlebar').addClass( 'win_titb_inactive' );
-    $( titlebar_id ).removeClass('win_titb_inactive');
-    $( titlebar_id ).addClass('win_titb_active');
+    $( '.win_titlebar').removeClass( 'win_titb_active' ).addClass( 'win_titb_inactive' );
+    $( titlebar_id ).removeClass('win_titb_inactive').addClass('win_titb_active');
     if(taskbar != false) {
-        //addTaskbar(window_set, 'icons/start.png', title);
         addTaskbar(window_set, icon, title);
     }
     windowCenter(window_set);
@@ -234,39 +239,26 @@ function returnBrowserEngine() {
 
 // TASKBAR ADDITION FUNCTION
 function addTaskbar(win_id, icon, title) {
+    var safeTitle = $('<div>').text(title || '').html();
+    var insertHTML;
     // icon detection
     if(icon != false) {
-        // icon present
-        var sec1 = '<button type="button" class="win_tb_button" id="win_tb_win_';
-        var sec2 = '"><div class="win_tb_icon"><img src="';
-        var sec3 = '" onerror="this.src = defaultImage"></div><div class="win_tb_text">';
-        var sec4 = '</div></button>';
-        // merge stings into one variable for insertion into DOM
-        var insertHTML = sec1 + win_id + sec2 + icon + sec3 + title + sec4;
+        insertHTML = '<button type="button" class="win_tb_button" id="win_tb_win_' + win_id + '">' +
+            '<div class="win_tb_icon"><img src="' + icon + '" onerror="this.src = defaultImage"></div>' +
+            '<div class="win_tb_text">' + safeTitle + '</div></button>';
     } else {
-        // icon not present
         var placeholder = "{{ '/assets/img/placeholder.png' | relative_url }}";
-        var sec1 = '<button type="button" class="win_tb_button" id="win_tb_win_';
-        var sec2 = '"><div class="win_tb_icon_noicon"><img src="';
-        var sec3 = '"></div><div class="win_tb_text_noicon">';
-        var sec4 = '</div></button>';
-        // merge stings into one variable for insertion into DOM
-        var insertHTML = sec1 + win_id + sec2 + placeholder + sec3 + title + sec4;
-    }    
-    //insert into DOM
-    $( '#win_tb_placeholder' ).append( insertHTML ); // change positioning to account for id = 1
-    // left formula is l=(165*(n-1))+60
-    var taskbarid = '#win_tb_win_' + win_id; // here because the decrement below decrements the WHOLE FUCKING VARIABLE
-    //var taskbarid_id = '#win_tb_win_' + win_id; // here because the decrement below decrements the WHOLE FUCKING VARIABLE
-    var lessid = win_id; // sets the n-1 var in the left formula to n for decrementing on the next line.
-    lessid--; // n => n-1
-    $( '.win_tb_button' ).removeClass( 'win_tb_button_active' );
-    $( '.win_tb_button' ).addClass( 'win_tb_button_inactive' );
-    $( taskbarid ).removeClass( 'win_tb_button_inactive' );
-    $( taskbarid ).addClass( 'win_tb_button_active' );
+        insertHTML = '<button type="button" class="win_tb_button" id="win_tb_win_' + win_id + '">' +
+            '<div class="win_tb_icon_noicon"><img src="' + placeholder + '"></div>' +
+            '<div class="win_tb_text_noicon">' + safeTitle + '</div></button>';
+    }
+    $( '#win_tb_placeholder' ).append( insertHTML );
+    var taskbarid = '#win_tb_win_' + win_id;
+    $( '.win_tb_button' ).removeClass( 'win_tb_button_active' ).addClass( 'win_tb_button_inactive' );
+    $( taskbarid ).removeClass( 'win_tb_button_inactive' ).addClass( 'win_tb_button_active' );
 }
 // TITLEBAR SWITCH HANDLER
-// (removed debug alert handler; titlebar switching is handled by delegated handlers above)
+
 // WINDOW SWITCH FUNCTION
 function switchTo(num) {
     var window_id = '#window_' + num; // gets the ID of current window
@@ -291,14 +283,9 @@ function switchTo(num) {
 }
 // WINDOW CLOSE FUNCTION
 function windowClose(num) {
-    if(debug == true) {
-        console.log("Close function activated for Window " + num);
-    }
     var closeID = "#window_" + num;
-    $( closeID ).detach();
-    // remove the taskbar button
-    // taskbar id format = #win_tb_win_<id>
     var taskbarID = "#win_tb_win_" + num;
+    $( closeID ).detach();
     $( taskbarID ).detach();
     // Switch focus to the next surviving window, or clear focus when none remain.
     var remainingWindows = $( '.win_window' );
@@ -317,23 +304,13 @@ function windowClose(num) {
 }
 // WINDOW MAXIMIZE FUNCTION
 function windowMax(num) {
-    if(debug == true) {
-        console.log("Maximize function enabled for Window " + num);
-    }
     var winID = "#window_" + num;
-    //$( winID ).addClass( "win_window_maximized" );
     $( winID ).toggleClass( "win_window_maximized" );
 }
 
 // WINDOW MINIMIZE FUNCTION
 function windowMin(num) {
-    if(debug == true) {
-        console.log("Minimize Function enabled for Window " + num);
-    }
     var winMinID = "#window_" + num;
-    if(debug == true) {
-        console.log("WinMinID: " + winMinID);
-    }
     $( winMinID ).toggleClass( "win_window_minimized" );
     if($( winMinID ).hasClass("win_window_minimized")) {
         var nextWindow = $( '.win_window' ).not(winMinID).not('.win_window_minimized').last();

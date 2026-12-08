@@ -27,6 +27,11 @@
     text-align: left;
     appearance: none;
 }
+#win_start_button:focus-visible,
+.win_tb_button:focus-visible {
+    outline: 1px dotted #000;
+    outline-offset: -3px;
+}
 .win_start_button_depressed {
     border-top: 2px groove black !important;
     border-left: 2px groove black !important;
