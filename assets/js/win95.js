@@ -18,6 +18,16 @@ $( document ).ready(function(){
         $('head').append('<link rel="stylesheet" type="text/css" href="{{ '/assets/css/webkit.css' | relative_url }}">');
     }
     /* Start Menu Function */
+    function getStartMenuItems() {
+        return $('#win_start_tli_cont').find('a.win_start_toplevel_item, button.win_start_toplevel_item');
+    }
+    function focusStartMenuItem(index) {
+        var items = getStartMenuItems();
+        if(!items.length) return;
+        var count = items.length;
+        var i = ((index % count) + count) % count;
+        items.eq(i).trigger('focus');
+    }
     function closeStartMenu() {
         if(!$( "#win_start" ).is(":visible")) return;
         $( "#win_start" ).hide();
@@ -30,6 +40,7 @@ $( document ).ready(function(){
         $( ".win_titlebar" ).addClass( "win_titb_start" );
         $( ".win_tb_button" ).addClass( "win_tb_button_start" );
         $( "#win_start_button" ).addClass( "win_start_button_depressed" ).attr("aria-expanded", "true");
+        focusStartMenuItem(0);
     }
     $( "#win_start_button" ).click(function(event){
         event.stopPropagation();
@@ -39,18 +50,36 @@ $( document ).ready(function(){
             openStartMenu();
         }
     });
-    $(document).on('click', function(event) {
-        if(!$(event.target).closest('#win_start, #win_start_button').length) {
-            closeStartMenu();
-        }
+    $( "#win_start" ).on('click', function(event){
+        event.stopPropagation();
+    });
+    $(document).on('click', function() {
+        closeStartMenu();
     });
     $(document).on('keydown', function(event) {
-        if(event.key === 'Escape') {
-            if($('#win_start').is(':visible')) {
+        if($('#win_start').is(':visible')) {
+            var items = getStartMenuItems();
+            var current = items.index(document.activeElement);
+            if(event.key === 'ArrowDown') {
+                event.preventDefault();
+                focusStartMenuItem(current < 0 ? 0 : current + 1);
+            } else if(event.key === 'ArrowUp') {
+                event.preventDefault();
+                focusStartMenuItem(current < 0 ? items.length - 1 : current - 1);
+            } else if(event.key === 'Home') {
+                event.preventDefault();
+                focusStartMenuItem(0);
+            } else if(event.key === 'End') {
+                event.preventDefault();
+                focusStartMenuItem(items.length - 1);
+            } else if(event.key === 'Escape') {
+                event.preventDefault();
                 closeStartMenu();
                 $('#win_start_button').focus();
-                return;
             }
+            return;
+        }
+        if(event.key === 'Escape') {
             var activeWindow = $('.win_window.win_window_active').last();
             if(activeWindow.length) {
                 if(activeWindow.hasClass('win_wid_run_dialog') && typeof runClose === 'function') {
