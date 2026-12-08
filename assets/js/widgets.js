@@ -55,19 +55,20 @@ function makeWidget(icon, title, html, taskbar, min, ques, center, wid, hei, cus
     // determine Window control type
     if(min == true) {
         // minimize shown
-        var sec7 = '"><img src="{{ '/assets/img/min.png' | relative_url }}" class="win_titb_min" id"_"><img src="{{ '/assets/img/max_disabled.png' | relative_url }}" class="win_titb_max_dis" id"_"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" id"_"></div></div>';
+        var sec7 = '"><img src="{{ '/assets/img/min.png' | relative_url }}" class="win_titb_min" alt="Minimize"><img src="{{ '/assets/img/max_disabled.png' | relative_url }}" class="win_titb_max_dis" alt="Maximize disabled"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" alt="Close"></div></div>';
     } else {
         if(ques != true) { // No Question Mark
-            var sec7 = '"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" id"_"></div></div>';
+            var sec7 = '"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" alt="Close"></div></div>';
         } else { // Question Mark Present
-            var sec7 = '"><img src="{{ '/assets/img/help24.png' | relative_url }}" class="win_titb_question" id"_"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" id"_"></div></div>';
+            var sec7 = '"><img src="{{ '/assets/img/help24.png' | relative_url }}" class="win_titb_question" alt="Help"><img src="{{ '/assets/img/close.png' | relative_url }}" class="win_titb_close" alt="Close"></div></div>';
         }
     }
     // merge strings into one variable for insertion into DOM
+    var safeTitle = $('<div>').text(title || '').html();
     if(icon == false) { // prevents "false" boolean from being inserted into page
-        var insertHTML = sec1 + window_set + sec2 + window_set + sec3 + window_set + sec4 + sec5 + title + sec6 + window_set + sec7;
+        var insertHTML = sec1 + window_set + sec2 + window_set + sec3 + window_set + sec4 + sec5 + safeTitle + sec6 + window_set + sec7;
     } else {
-        var insertHTML = sec1 + window_set + sec2 + window_set + sec3 + window_set + sec4 + icon + sec5 + title + sec6 + window_set + sec7;
+        var insertHTML = sec1 + window_set + sec2 + window_set + sec3 + window_set + sec4 + icon + sec5 + safeTitle + sec6 + window_set + sec7;
     }
     // SET UP HTML TARGET DIV
     var htmlTarget = '<div class="win_widget_htmltarget" style="height: ' + hei + 'px;">' + html + '</div></div>';
@@ -101,43 +102,44 @@ function run(start) { // the run box
             $( ".win_titlebar" ).toggleClass( "win_titb_start" );
             $( ".win_tb_button" ).toggleClass( "win_tb_button_start" );
             $( "#win_start_button" ).toggleClass( "win_start_button_depressed" );
+            $( "#win_start_button" ).attr("aria-expanded", $( "#win_start" ).is(":visible") ? "true" : "false");
         });
     }
-    // add in the run.js include into <head>
-    var runJsLink = $("<script src='{{ '/assets/js/run.js' | relative_url }}'>");
-    $("head").append(runJsLink);
-    //html code below
-    var sec1 = '<div class="win_wid_run_tgt"></div><div id="win_wid_run_container"> <div id="win_wid_run_icondiv"> <img src="{{ '/assets/img/run_icon.png' | relative_url }}" alt=""> ';
-    var sec2 = '</div> <p id="win_wid_run_text"> Type the name of a program, folder, or document, and<br> ';
-    var sec3 = 'Windows will open it for you. </p> <p id="win_wid_run_opent"> <span class="win_underline">O';
-    var sec4 = '</span>pen: </p> <input type="text" id="win_wid_run_input" autofocus> <button type="button" id="win_wid_run_obutton" disabled>';
-    var sec5 = 'OK</button> <button type="button" class="win_wid_run_cbutton" id="win_wid_run_cancel">Cancel</button> <button type="button" class="win_wid_run_bbutton" id="win_wid_run_browse">';
-    var sec6 = 'Browse...</button> </div>';
-    var widgetHTML = sec1 + sec2 + sec3 + sec4 + sec5 + sec6; // combine html code
-    // time to make the widgets...
-    makeWidget(false, 'Run', widgetHTML, true, false, false, false, 340, 140, 'win_wid_run_dialog');
-    $( '#win_wid_run_input' ).focus();
-    // set "open" button active and inactive based on input value
-    $( '#win_wid_run_input' ).on('input', function() {
-        var tbVal = $( '#win_wid_run_input' ).val();
-        if(tbVal.length > 0) { // input != empty
-            $( '#win_wid_run_obutton' ).prop('disabled', false);
-        } else { // input is empty
-            $( '#win_wid_run_obutton' ).prop('disabled', true);
-        }
-    });
-    /* Handlers are bound here rather than as inline attributes, which are
-       injected with the markup and so cannot reach these functions once the
-       HTML has been parsed into a string. */
-    $( '#win_wid_run_input' ).on('keydown', function(event) {
-        if(event.key === 'Enter') {
-            event.preventDefault();
-            runOK();
-        }
-    });
-    $( '#win_wid_run_obutton' ).on('click', runOK);
-    $( '#win_wid_run_cancel' ).on('click', runCancel);
-    $( '#win_wid_run_browse' ).on('click', runBrowse);
+    // load run.js once when needed
+    var runJsSrc = "{{ '/assets/js/run.js' | relative_url }}";
+    function openRunDialog() {
+        var sec1 = '<div class="win_wid_run_tgt"></div><div id="win_wid_run_container"> <div id="win_wid_run_icondiv"> <img src="{{ '/assets/img/run_icon.png' | relative_url }}" alt=""> ';
+        var sec2 = '</div> <p id="win_wid_run_text"> Type the name of a program, folder, or document, and<br> ';
+        var sec3 = 'Windows will open it for you. </p> <label id="win_wid_run_opent" for="win_wid_run_input"> <span class="win_underline">O';
+        var sec4 = '</span>pen: </label> <input type="text" id="win_wid_run_input" autofocus> <button type="button" id="win_wid_run_obutton" disabled>';
+        var sec5 = 'OK</button> <button type="button" class="win_wid_run_cbutton" id="win_wid_run_cancel">Cancel</button> <button type="button" class="win_wid_run_bbutton" id="win_wid_run_browse">';
+        var sec6 = 'Browse...</button> </div>';
+        var widgetHTML = sec1 + sec2 + sec3 + sec4 + sec5 + sec6; // combine html code
+        makeWidget(false, 'Run', widgetHTML, true, false, false, false, 340, 140, 'win_wid_run_dialog');
+        $( '#win_wid_run_input' ).focus();
+        $( '#win_wid_run_input' ).on('input', function() {
+            var tbVal = $( '#win_wid_run_input' ).val();
+            $( '#win_wid_run_obutton' ).prop('disabled', tbVal.length === 0);
+        });
+        $( '#win_wid_run_input' ).on('keydown', function(event) {
+            if(event.key === 'Enter') {
+                event.preventDefault();
+                runOK();
+            }
+        });
+        $( '#win_wid_run_obutton' ).on('click', runOK);
+        $( '#win_wid_run_cancel' ).on('click', runCancel);
+        $( '#win_wid_run_browse' ).on('click', runBrowse);
+    }
+    if(typeof aliasRun === 'function') {
+        openRunDialog();
+    } else if($("script[data-run-js='true']").length === 0) {
+        var runJsLink = $("<script>").attr({ src: runJsSrc, "data-run-js": "true" });
+        runJsLink.on('load', openRunDialog);
+        $("head").append(runJsLink);
+    } else {
+        $("script[data-run-js='true']").one('load', openRunDialog);
+    }
 }
 function runOK() {
     var boxVal = $( "#win_wid_run_input" ).val();
@@ -167,22 +169,15 @@ function winverStart() {
     var html5 = '<button id="win_wid_winver_ok" type="button">OK</button></div>';
     var winverHTML = html1 + html2 + html3 + html4 + html5;
     makeWidget(false, "Windows", winverHTML, true, false, false, true, 300, 130, "win_wid_winver_dialog");
-    $( '#win_wid_winver_ok' ).on('click', closeWinver);
-}
-function closeWinver() {
-    // get the grandparent of the placeholder div (aka: win_window)
-    var win_id = $( ".win_wid_winver_tgt" ).parent().parent().attr('id');
-    // start refining the window_id retrieved above and execute windowClose()
-    var win_id_splt = win_id.split("_");
-    var win_num = win_id_splt[1];
-    windowClose(win_num);
+    var winNum = window_set;
+    $('#window_' + winNum).find('#win_wid_winver_ok').on('click', function() {
+        windowClose(winNum);
+    });
 }
 
 // ERROR MESSAGE FUNCTION
 function windowsError(icon, title, msg) {
-    if (icon == 1) {
-        var iconURL = "{{ '/assets/img/error.png' | relative_url }}";
-    }
+    var iconURL = "{{ '/assets/img/error.png' | relative_url }}";
     var sec1 = '<div class="win_wid_error_tgt"></div><div class="win_wid_error_container">';
     var sec2 = '<div class="win_wid_error_concont"><div class="win_wid_error_icondiv"><img src="';
     // icon img url
@@ -190,14 +185,11 @@ function windowsError(icon, title, msg) {
     // message text
     var sec4 = '</p></div><p class="win_wid_error_buttoncont">';
     var sec5 = '<button class="win_wid_error_close" type="button">OK</button></p></div>';
-    var errorHTML = sec1 + sec2 + iconURL + sec3 + msg + sec4 + sec5;
+    var safeMsg = $('<div>').text(msg).html();
+    var errorHTML = sec1 + sec2 + iconURL + sec3 + safeMsg + sec4 + sec5;
     makeWidget(false, title, errorHTML, false, false, false, true, 340, 140, "win_wid_error_dialog");
-    $( '.win_wid_error_close' ).on('click', errorClose);
-}
-function errorClose() {
-    var win_id = $( ".win_wid_error_tgt" ).parent().parent().attr('id');
-    // start refining the window_id retrieved above and execute windowClose()
-    var win_id_splt = win_id.split("_");
-    var win_num = win_id_splt[1];
-    windowClose(win_num);
+    var winNum = window_set;
+    $('#window_' + winNum).find('.win_wid_error_close').on('click', function() {
+        windowClose(winNum);
+    });
 }

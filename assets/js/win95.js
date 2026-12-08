@@ -21,15 +21,9 @@ var defaultImage = "{{ '/assets/img/file.ico' | relative_url }}"; // default tas
 // AUTORUN FUNCTION (Classes and Start Menu)
 $( document ).ready(function(){
     /* Environment Setup Functions */
-    //console.log("Window Creation Syntax: makeWindow('Icon URL', 'Window Title', 'iFrame URL', Taskbar Boolean, Resize Boolean, Width, Height);");
     if(returnBrowserEngine() == "webkit") { // add webkit/blink only functions here
         $('head').append('<link rel="stylesheet" type="text/css" href="{{ '/assets/css/webkit.css' | relative_url }}">');
     }
-    // #win-container setup - height
-        //var winHeight = $(window).height();
-        //var wcHeight = winHeight - $( "#win_taskbar" ).height();
-        //var wcHeightCSS = "height: " + wcHeight + "px;";
-        //$( "#win_container" ).attr("style", wcHeightCSS);
     /* Start Menu Function */
     $( "#win_start_button" ).click(function(){
         $( "#win_start" ).toggle(0, function(){
@@ -54,54 +48,38 @@ $( document ).ready(function(){
     // MINIMIZE BUTTON
     $( "#win_container" ).on('mousedown','.win_titb_min', function() {
         $( this ).attr("src", "{{ '/assets/img/min_dep.png' | relative_url }}");
-        $( this ).mouseup(function() {
-            $( this ).attr("src", "{{ '/assets/img/min.png' | relative_url }}");
-            var windc_id = $( this ).parent().attr("id");
-            var windc_id_splt = windc_id.split("_");
-            var win_id = windc_id_splt[2];
-            var window_id = "#window_" + win_id;
-            //alert( 'Window ID Number (mouseup function - min): ' + win_id );
-            var win_id_i = parseInt(win_id);
-            windowMin(win_id_i);
-        });
+    });
+    $( "#win_container" ).on('mouseup mouseleave','.win_titb_min', function() {
+        $( this ).attr("src", "{{ '/assets/img/min.png' | relative_url }}");
+    });
+    $( "#win_container" ).on('click','.win_titb_min', function(event) {
+        event.stopPropagation();
+        var win_id = $( this ).parent().attr("id").split("_")[2];
+        windowMin(win_id);
     });
     // MAXIMIZE BUTTON
     $( "#win_container" ).on('mousedown','.win_titb_max', function() {
         $( this ).attr("src", "{{ '/assets/img/max_dep.png' | relative_url }}");
-        $( this ).mouseup(function() {
-            $( this ).attr("src", "{{ '/assets/img/max.png' | relative_url }}");
-            var windc_id = $( this ).parent().attr("id");
-            var windc_id_splt = windc_id.split("_");
-            var win_id = windc_id_splt[2];
-            var window_id = "#window_" + win_id;
-            //alert( 'Window ID Number (mouseup function - 51) ' + win_id ); 
-            windowMax(win_id);
-        });
+    });
+    $( "#win_container" ).on('mouseup mouseleave','.win_titb_max', function() {
+        $( this ).attr("src", "{{ '/assets/img/max.png' | relative_url }}");
+    });
+    $( "#win_container" ).on('click','.win_titb_max', function(event) {
+        event.stopPropagation();
+        var win_id = $( this ).parent().attr("id").split("_")[2];
+        windowMax(win_id);
     });
     // CLOSE BUTTON
     $( "#win_container" ).on('mousedown','.win_titb_close', function() {
         $( this ).attr("src", "{{ '/assets/img/close_dep.png' | relative_url }}");
-        $( this ).mouseup(function() {
-            $( this ).attr("src", "{{ '/assets/img/close.png' | relative_url }}");
-            var windc_id = $( this ).parent().attr("id");
-            //alert(windc_id);
-            var windc_id_splt = windc_id.split("_");
-            var win_id = windc_id_splt[2];
-            var window_id = "#window_" + win_id;
-            //alert( 'Window ID Number (mouseup function - 51) ' + win_id ); 
-            windowClose(win_id);
-            /*---
-            
-                GIANT ASS COMMENT
-                =================
-            Here lies my dignity. I used many functions
-            here to try to get the window to close, but 
-            infact I just prefixed win_ when I wasn't
-            supposed to. Remember where prefixes are
-            necessary, kids!
-            
-            ---*/
-        });
+    });
+    $( "#win_container" ).on('mouseup mouseleave','.win_titb_close', function() {
+        $( this ).attr("src", "{{ '/assets/img/close.png' | relative_url }}");
+    });
+    $( "#win_container" ).on('click','.win_titb_close', function(event) {
+        event.stopPropagation();
+        var win_id = $( this ).parent().attr("id").split("_")[2];
+        windowClose(win_id);
     });
     // WINDOW MAXIMIZE BY DOUBLE CLICKING TITLEBAR
     $( "#win_container" ).on('dblclick','.win_titlebar', function(event) {
@@ -115,7 +93,7 @@ $( document ).ready(function(){
     })
     // WINDOW SWITCH BY CLICKING WINDOW
     $( "#win_container" ).on('click','.win_titlebar', function(event) {
-        if($(event.target).closest('.win_titb_min').length > 0) { return }
+        if($(event.target).closest('.win_titb_controls').length > 0) { return }
         var titlebar_id = $( this ).parent().attr( "id" );
         var tbid_split = titlebar_id.split("_"); // splits the titlebar id by _
         var window_number = tbid_split[1]; // put window number into variable
@@ -126,8 +104,6 @@ $( document ).ready(function(){
         var titlebar_id = $( this ).parent().attr( "id" );
         var tbid_split = titlebar_id.split("_"); // splits the titlebar id by _
         var window_number = tbid_split[2]; // put window number into variable
-        //alert(titlebar_id);
-        //alert('icon: ' + window_number);
         switchTo(window_number);
         windowClose(window_number);
     })
@@ -256,11 +232,6 @@ function returnBrowserEngine() {
     }
 }
 
-// CSS FILE ADDITION FUNCTION
-function addCSS(url) {
-    $('head').append('<link rel="stylesheet" type="text/css" href="' + url + '">');
-}
-
 // TASKBAR ADDITION FUNCTION
 function addTaskbar(win_id, icon, title) {
     // icon detection
@@ -295,10 +266,7 @@ function addTaskbar(win_id, icon, title) {
     $( taskbarid ).addClass( 'win_tb_button_active' );
 }
 // TITLEBAR SWITCH HANDLER
-$( ".win_titlebar" ).on("click", function() {
-    var titlebar_id = $( this ).parent().attr( "id" );
-    alert(titlebar_id);
-});
+// (removed debug alert handler; titlebar switching is handled by delegated handlers above)
 // WINDOW SWITCH FUNCTION
 function switchTo(num) {
     var window_id = '#window_' + num; // gets the ID of current window
@@ -326,9 +294,7 @@ function windowClose(num) {
     if(debug == true) {
         console.log("Close function activated for Window " + num);
     }
-    //var nextWin = num--;
     var closeID = "#window_" + num;
-    //alert(closeID);
     $( closeID ).detach();
     // remove the taskbar button
     // taskbar id format = #win_tb_win_<id>

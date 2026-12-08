@@ -22,15 +22,16 @@ function ampm(h) {
     return a;
 }
 function updateClock () {
-    var d = new Date();
     var x = document.getElementById("win_clock");
+    if(!x) return;
+    var d = new Date();
     var h = civilTime(d.getHours());
     var m = addZero(d.getMinutes());
     var a = ampm(d.getHours());
-    x.innerHTML = h + ":" + m + ' ' + a;
+    x.textContent = h + ":" + m + ' ' + a;
 }
-    
-window.onload = function() {
-    updateClock(); 
+
+$(function() {
+    updateClock();
     setInterval(updateClock, 1000);
-}
+});
