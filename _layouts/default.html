@@ -64,7 +64,10 @@
                 <div class="post_title">
                     <img src="{{ page.icon | relative_url }}" alt="" />
                     <h1>{{ page.title }}</h1>
-                    <a href="{{ '/' | relative_url }}" aria-label="Home"><div class="close_button"></div></a>
+                    <div class="window_controls">
+                        <button type="button" class="max_button" aria-label="Maximize window" aria-pressed="false" data-page-maximize></button>
+                        <a href="{{ '/' | relative_url }}" aria-label="Close window" class="close_button"></a>
+                    </div>
                 </div>
                 <ul class="topbar">
                     <li>Last updated: {{ site.time | date: '%B %-d, %Y' }}</li>

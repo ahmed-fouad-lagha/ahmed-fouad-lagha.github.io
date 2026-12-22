@@ -29,9 +29,37 @@ body {
     min-height: 200px;
 }
 
+.content.is-maximized {
+    top: 0;
+    right: 0;
+    bottom: 26px;
+    left: 0;
+    z-index: 5000;
+}
+
+.window_controls {
+    float: right;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.max_button {
+    display: inline-block;
+    width: 16px;
+    height: 14px;
+    border: 0;
+    padding: 0;
+    background: url($url + "/assets/img/max.png") no-repeat;
+    cursor: default;
+}
+
+.max_button:active {
+    background: url($url + "/assets/img/max_dep.png") no-repeat;
+}
+
 .close_button {
     display: inline-block;
-    float: right;
     width: 16px;
     height: 14px;
     background: url($url + "/assets/img/close.png") no-repeat;
@@ -39,7 +67,6 @@ body {
 
 .close_button:active {
     display: inline-block;
-    float: right;
     width: 16px;
     height: 14px;
     background: url($url + "/assets/img/close_dep.png") no-repeat;
@@ -545,6 +572,10 @@ ul.topbar {
         margin: 12px 12px 48px;
         width: calc(100% - 24px);
         min-height: 0;
+    }
+
+    .max_button {
+        display: none;
     }
 
     .post_content {

@@ -190,6 +190,23 @@ $( document ).ready(function(){
         switchTo(window_number);
         windowClose(window_number);
     })
+    // PAGE WINDOW MAXIMIZE TOGGLE
+    function togglePageMaximize() {
+        var pageWin = $('main.content');
+        if(!pageWin.length) return;
+        var maximized = !pageWin.hasClass('is-maximized');
+        pageWin.toggleClass('is-maximized', maximized);
+        $('[data-page-maximize]')
+            .attr('aria-pressed', maximized ? 'true' : 'false')
+            .attr('aria-label', maximized ? 'Restore window' : 'Maximize window');
+    }
+    $(document).on('click', '[data-page-maximize]', function() {
+        togglePageMaximize();
+    });
+    $(document).on('dblclick', '.post_title', function(event) {
+        if($(event.target).closest('.window_controls').length > 0) return;
+        togglePageMaximize();
+    });
     // WINDOW SWITCH BY CLICKING TASKBAR BUTTON
     $( "#win_taskbar" ).on('click','.win_tb_button', function() {
         var button_id = $( this ).attr( "id" );
