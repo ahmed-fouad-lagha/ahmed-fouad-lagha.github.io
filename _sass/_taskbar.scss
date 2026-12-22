@@ -59,6 +59,7 @@
 }
 .win_tb_button {
     width: 160px;
+    max-width: calc(100vw - 150px);
     height: 18px;
     margin-right: 3px;
     position: relative;
