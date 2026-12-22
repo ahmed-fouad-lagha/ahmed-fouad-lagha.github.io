@@ -3,7 +3,7 @@
     position: fixed;
     left: 3px;
     bottom: 26px;
-    height: 258px;
+    height: 226px;
     width: 175px;
     background-color: #C0C0C0;
     border-right: 2px ridge black;
@@ -44,10 +44,64 @@
     text-decoration: none;
 }
 .win_start_toplevel_item:hover,
-.win_start_toplevel_item:focus-visible {
+.win_start_toplevel_item:focus-visible,
+.win_start_submenu_wrap:hover > .win_start_toplevel_item,
+.win_start_submenu_wrap.is-open > .win_start_toplevel_item {
     background-color: #000099;
     color: white;
     outline: none;
+}
+.win_start_submenu_wrap {
+    position: relative;
+}
+.win_start_arrow {
+    position: absolute;
+    right: 8px;
+    top: 9px;
+    font-size: 9pt;
+    line-height: 1;
+}
+.win_start_submenu {
+    display: none;
+    position: absolute;
+    left: 100%;
+    top: -3px;
+    min-width: 155px;
+    background-color: #C0C0C0;
+    border-right: 2px ridge black;
+    border-bottom: 2px ridge black;
+    border-top: 3px ridge white;
+    border-left: 3px ridge white;
+    padding: 2px 0;
+    z-index: 100000;
+}
+.win_start_submenu_wrap:hover > .win_start_submenu,
+.win_start_submenu_wrap.is-open > .win_start_submenu,
+.win_start_submenu:focus-within {
+    display: block;
+}
+.win_start_submenu_item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    color: #000000;
+    text-decoration: none;
+    font-family: "Microsoft Sans Serif", sans-serif;
+    font-size: 10pt;
+    white-space: nowrap;
+}
+.win_start_submenu_item:hover,
+.win_start_submenu_item:focus-visible {
+    background-color: #000099;
+    color: #FFFFFF;
+    outline: none;
+}
+.win_start_subicon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 .win_start_tliicon {
     padding-left: 10px;

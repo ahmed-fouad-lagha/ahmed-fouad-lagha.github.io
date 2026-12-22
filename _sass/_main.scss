@@ -1,5 +1,6 @@
 html {
     height: 100%;
+    overflow: hidden;
 }
 
 @import "page-content";
@@ -10,6 +11,7 @@ body {
     font-family: sans-serif, serif, monospace;
     font-size: 13px;
     height: 100%;
+    overflow: hidden;
 }
 
 .wrapper {
@@ -28,18 +30,17 @@ body {
 }
 
 .content {
-    margin: auto;
-    margin-top: 40px;
-    margin-right: 20px;
-    margin-left: 20px;
-    margin-bottom: 40px;
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    bottom: 48px;
+    left: 116px;
+    z-index: 2;
+    box-sizing: border-box;
     background: #bfb8bf;
     border: 2px solid;
     border-color: #fff8ff #000000 #000000 #fff8ff;
     padding: 2px 0;
-    float: left;
-    height: calc(100% - 100px);
-    width: calc(100% - 400px);
     min-height: 200px;
 }
 
@@ -546,12 +547,18 @@ ul.topbar {
 }
 
 @media (max-width: 900px) {
+    html,
+    body {
+        overflow: auto;
+    }
+
     .wrapper,
     .content {
+        position: static;
         box-sizing: border-box;
         float: none;
         height: auto;
-        margin: 18px 12px;
+        margin: 12px 12px 48px;
         width: calc(100% - 24px);
     }
 
@@ -612,14 +619,6 @@ ul.topbar {
     p {
         text-align: right;
         overflow-wrap: anywhere;
-    }
-}
-@media only screen and (max-width: 900px) {
-    .content {
-        width: calc(100% - 50px);
-    }
-    .wrapper {
-        width: calc(100% - 50px);
     }
 }
 

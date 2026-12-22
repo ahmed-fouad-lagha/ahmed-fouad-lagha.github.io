@@ -20,11 +20,24 @@
     </div>
     <!-- Start Menu Top-level List -->
     <div id="win_start_tli_cont">
-        <!-- Programs -->
-        <a id="win_start_tli_programs" class="win_start_toplevel_item" href="{{ '/games/' | relative_url }}">
-            <img src="{{ '/assets/img/programs24.png' | relative_url }}" alt="Programs" class="win_start_tliicon">
-            <span class="win_start_tlitext"><u>P</u>rograms</span>
-        </a>
+        <!-- Games -->
+        <div class="win_start_submenu_wrap">
+            <a id="win_start_tli_games" class="win_start_toplevel_item win_start_has_submenu" href="{{ '/games/' | relative_url }}" aria-haspopup="true" aria-expanded="false">
+                <img src="{{ '/assets/img/programs24.png' | relative_url }}" alt="Games" class="win_start_tliicon">
+                <span class="win_start_tlitext"><u>G</u>ames</span>
+                <span class="win_start_arrow" aria-hidden="true">&#9656;</span>
+            </a>
+            <div class="win_start_submenu" role="menu" aria-label="Games">
+                {% for game in site.games %}
+                    {% if game.sidebar_exclude != true %}
+                        <a class="win_start_submenu_item" role="menuitem" href="{{ game.url | relative_url }}">
+                            <img src="{{ game.icon | relative_url }}" alt="" class="win_start_subicon">
+                            <span class="win_start_subtext">{{ game.title }}</span>
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
         <!-- Documents -->
         <a id="win_start_tli_documents" class="win_start_toplevel_item" href="{{ '/blogs/' | relative_url }}">
             <img src="{{ '/assets/img/documents24.png' | relative_url }}" alt="Documents" class="win_start_tliicon">
@@ -40,15 +53,10 @@
             <img src="{{ '/assets/img/find24.png' | relative_url }}" alt="Find" class="win_start_tliicon">
             <span class="win_start_tlitext"><u>F</u>ind</span>
         </a>
-        <!-- Help -->
-        <a id="win_start_tli_help" class="win_start_toplevel_item" href="{{ '/bio/' | relative_url }}">
-            <img src="{{ '/assets/img/help24.png' | relative_url }}" alt="Help" class="win_start_tliicon">
-            <span class="win_start_tlitext"><u>H</u>elp</span>
-        </a>
-        <!-- Teaching -->
-        <a id="win_start_tli_teaching" class="win_start_toplevel_item" href="{{ '/teaching/' | relative_url }}">
-            <img src="{{ '/assets/img/help24.png' | relative_url }}" alt="Teaching" class="win_start_tliicon">
-            <span class="win_start_tlitext"><u>T</u>eaching</span>
+        <!-- Honors -->
+        <a id="win_start_tli_honors" class="win_start_toplevel_item" href="{{ '/honors/' | relative_url }}">
+            <img src="{{ '/assets/img/help24.png' | relative_url }}" alt="Honors" class="win_start_tliicon">
+            <span class="win_start_tlitext"><u>H</u>onors</span>
         </a>
         <!-- Run -->
         <button type="button" id="win_start_tli_run" class="win_start_toplevel_item" data-run-open>

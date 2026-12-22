@@ -79,10 +79,10 @@ body, html {
     outline: none;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
     .desktop_icons {
         position: static;
-        margin: 10px 10px 34px;
+        margin: 10px 10px 12px;
         display: grid;
         grid-auto-flow: row;
         grid-template-rows: none;

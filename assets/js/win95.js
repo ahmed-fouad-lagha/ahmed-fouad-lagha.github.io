@@ -28,14 +28,20 @@ $( document ).ready(function(){
         var i = ((index % count) + count) % count;
         items.eq(i).trigger('focus');
     }
+    function closeStartSubmenus() {
+        $('.win_start_submenu_wrap').removeClass('is-open');
+        $('.win_start_has_submenu').attr('aria-expanded', 'false');
+    }
     function closeStartMenu() {
         if(!$( "#win_start" ).is(":visible")) return;
+        closeStartSubmenus();
         $( "#win_start" ).hide();
         $( ".win_titlebar" ).removeClass( "win_titb_start" );
         $( ".win_tb_button" ).removeClass( "win_tb_button_start" );
         $( "#win_start_button" ).removeClass( "win_start_button_depressed" ).attr("aria-expanded", "false");
     }
     function openStartMenu() {
+        closeStartSubmenus();
         $( "#win_start" ).show();
         $( ".win_titlebar" ).addClass( "win_titb_start" );
         $( ".win_tb_button" ).addClass( "win_tb_button_start" );
@@ -58,19 +64,50 @@ $( document ).ready(function(){
     });
     $(document).on('keydown', function(event) {
         if($('#win_start').is(':visible')) {
+            var activeEl = $(document.activeElement);
+            var activeSubmenu = activeEl.closest('.win_start_submenu');
+            if(activeSubmenu.length) {
+                var subItems = activeSubmenu.find('.win_start_submenu_item');
+                var subIndex = subItems.index(document.activeElement);
+                if(event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    subItems.eq((subIndex + 1) % subItems.length).trigger('focus');
+                } else if(event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    subItems.eq((subIndex - 1 + subItems.length) % subItems.length).trigger('focus');
+                } else if(event.key === 'ArrowLeft' || event.key === 'Escape') {
+                    event.preventDefault();
+                    var parentTrigger = activeSubmenu.closest('.win_start_submenu_wrap').find('.win_start_has_submenu');
+                    closeStartSubmenus();
+                    parentTrigger.trigger('focus');
+                }
+                return;
+            }
             var items = getStartMenuItems();
             var current = items.index(document.activeElement);
+            if(event.key === 'ArrowRight' && activeEl.hasClass('win_start_has_submenu')) {
+                event.preventDefault();
+                var wrap = activeEl.closest('.win_start_submenu_wrap');
+                wrap.addClass('is-open');
+                activeEl.attr('aria-expanded', 'true');
+                wrap.find('.win_start_submenu_item').first().trigger('focus');
+                return;
+            }
             if(event.key === 'ArrowDown') {
                 event.preventDefault();
+                closeStartSubmenus();
                 focusStartMenuItem(current < 0 ? 0 : current + 1);
             } else if(event.key === 'ArrowUp') {
                 event.preventDefault();
+                closeStartSubmenus();
                 focusStartMenuItem(current < 0 ? items.length - 1 : current - 1);
             } else if(event.key === 'Home') {
                 event.preventDefault();
+                closeStartSubmenus();
                 focusStartMenuItem(0);
             } else if(event.key === 'End') {
                 event.preventDefault();
+                closeStartSubmenus();
                 focusStartMenuItem(items.length - 1);
             } else if(event.key === 'Escape') {
                 event.preventDefault();
