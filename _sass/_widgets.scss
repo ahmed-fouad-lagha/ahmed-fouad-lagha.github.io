@@ -32,7 +32,7 @@ WARNING: All CSS in this document will run ROOT LEVEL in the emulator.
     border-image-source: url($url + "/assets/img/border.png");
     /*display: none;*/
     position: absolute !important; /* must be important because jQuery UI will set it to rel and bad things will happen */
-    z-index: 500;
+    z-index: 6000;
 }
 /* THE RUN DIALOG */
 .win_wid_run_dialog {
@@ -40,6 +40,7 @@ WARNING: All CSS in this document will run ROOT LEVEL in the emulator.
     left: 12px;
     top: auto;
     bottom: 40px !important; /* keep clear of taskbar */
+    max-width: calc(100vw - 24px);
     padding: 0px;
 }
 #win_wid_run_tgt {
@@ -76,6 +77,7 @@ WARNING: All CSS in this document will run ROOT LEVEL in the emulator.
 #win_wid_run_input {
     position: absolute;
     width: 272px;
+    max-width: calc(100% - 68px);
     right: 12px;
     top: 66px;
 }

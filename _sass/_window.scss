@@ -41,10 +41,10 @@
     display: none !important;
 }
 .win_window_active {
-    z-index: 1000;
+    z-index: 6100;
 }
 .win_window_inactive {
-    z-index: 900;
+    z-index: 6050;
 }
 .win_titlebar {
     position: relative;

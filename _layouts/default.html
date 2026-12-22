@@ -7,14 +7,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="Ahmed Fouad Lagha" /> 
     <meta name="description" content="{{ page.desc | default: site.description | escape }}" />
-    <meta name="keywords" content="Ahmed Fouad Lagha,PhD,ELTE,Eötvös Loránd University,Machine Learning,Security,Privacy,Synthetic Data,Differential Privacy" /> 
-    {% if page.title %}
-        <title>{{ site.name}} | {{page.title }}</title>
-        <link rel="stylesheet" type="text/css" href="{{ '/assets/css/002.css' | relative_url }}">
-    {% else %}
-        <title>{{ site.name }}</title>
-        <link rel="stylesheet" type="text/css" href="{{ '/assets/css/001.css' | relative_url }}">
-    {% endif %}
+    <meta name="keywords" content="Ahmed Fouad Lagha,PhD,ELTE,Eötvös Loránd University,Machine Learning,Security,Privacy,Synthetic Data,Differential Privacy" />
+    <link rel="canonical" href="{{ page.url | replace: 'index.html', '' | absolute_url }}" />
+    {% capture meta_title %}{% if page.title %}{{ site.name }} | {{ page.title }}{% else %}{{ site.name }}{% endif %}{% endcapture %}
+    <meta property="og:title" content="{{ meta_title | escape }}" />
+    <meta property="og:description" content="{{ page.desc | default: site.description | escape }}" />
+    <meta property="og:type" content="{% if current_collection == 'blogs' and page.url != '/blogs/' %}article{% else %}website{% endif %}" />
+    <meta property="og:url" content="{{ page.url | replace: 'index.html', '' | absolute_url }}" />
+    <meta property="og:image" content="{{ '/assets/img/bio.jpg' | absolute_url }}" />
+    <meta name="twitter:card" content="summary" />
+    <title>{{ meta_title }}</title>
+    <link rel="stylesheet" type="text/css" href="{{ '/assets/css/002.css' | relative_url }}">
     <link rel="stylesheet" href="{{ '/assets/css/win95.css' | relative_url }}">
     <link rel="stylesheet" href="{{ '/assets/css/window.css' | relative_url }}">
     <link rel="stylesheet" href="{{ '/assets/css/widgets.css' | relative_url }}">

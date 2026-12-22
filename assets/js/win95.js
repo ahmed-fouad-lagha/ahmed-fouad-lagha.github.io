@@ -40,6 +40,7 @@ $( document ).ready(function(){
         $( ".win_tb_button" ).removeClass( "win_tb_button_start" );
         $( "#win_start_button" ).removeClass( "win_start_button_depressed" ).attr("aria-expanded", "false");
     }
+    window.closeStartMenu = closeStartMenu;
     function openStartMenu() {
         closeStartSubmenus();
         $( "#win_start" ).show();
@@ -362,6 +363,7 @@ function switchTo(num) {
     //addTaskbar(window_set, 'icons/start.png', title);
     $( '.win_tb_button' ).removeClass( 'win_tb_button_active' );
     $( '.win_tb_button' ).addClass( 'win_tb_button_inactive' );
+    $( '.win_tb_page_button' ).removeClass( 'win_tb_button_inactive' ).addClass( 'win_tb_button_active' );
     $( taskbarid ).removeClass( 'win_tb_button_inactive' );
     $( taskbarid ).addClass( 'win_tb_button_active' );
 }
@@ -416,6 +418,7 @@ function deactivateAll() {
     $( '.win_titlebar').addClass( 'win_titb_inactive' );
     $( '.win_tb_button' ).removeClass( 'win_tb_button_active' );
     $( '.win_tb_button' ).addClass( 'win_tb_button_inactive' );
+    $( '.win_tb_page_button' ).removeClass( 'win_tb_button_inactive' ).addClass( 'win_tb_button_active' );
 }
 
 // WINDOW CENTERING FUNCTION

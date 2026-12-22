@@ -89,11 +89,8 @@ function run(start) { // the run box
     }
     runReturnFocusTo = start ? document.getElementById('win_start_button') : document.activeElement;
     // close Start menu if launched from there
-    if(start == true) {
-        $( "#win_start" ).hide();
-        $( ".win_titlebar" ).removeClass( "win_titb_start" );
-        $( ".win_tb_button" ).removeClass( "win_tb_button_start" );
-        $( "#win_start_button" ).removeClass( "win_start_button_depressed" ).attr("aria-expanded", "false");
+    if(start == true && typeof window.closeStartMenu === 'function') {
+        window.closeStartMenu();
     }
     // load run.js once when needed
     var runJsSrc = "{{ '/assets/js/run.js' | relative_url }}";
@@ -172,7 +169,7 @@ function runCancel() {
     runClose();
 }
 function runBrowse() {
-    // Placeholder for a future file picker.
+    windowsError(1, "Run Commands", "Available commands: winver, winmine, pacman, tetris");
 }
 function runClose() {
     var winNum = activeRunWindow;
@@ -208,7 +205,7 @@ function winverStart() {
 function windowsError(icon, title, msg) {
     var iconURL = "{{ '/assets/img/error.png' | relative_url }}";
     var sec1 = '<div class="win_wid_error_tgt"></div><div class="win_wid_error_container">';
-    var sec2 = '<div class="win_wid_error_concont"><div class="win_wid_error_icondiv"><img src="';
+    var sec2 = '<div class="win_wid_error_contcon"><div class="win_wid_error_icondiv"><img src="';
     // icon img url
     var sec3 = '" class="win_wid_error_icon" alt="Error"></div><p class="win_wid_error_text">';
     // message text
