@@ -2,6 +2,7 @@
 layout: default
 title: "Honors"
 permalink: /honors/
+icon: "/assets/img/honors24.png"
 desc: "Awards and honors received by Ahmed Fouad Lagha, including the Stipendium Hungaricum scholarship and valedictorian distinctions."
 ---
 

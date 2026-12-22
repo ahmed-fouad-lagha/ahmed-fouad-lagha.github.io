@@ -193,6 +193,7 @@ $( document ).ready(function(){
     // WINDOW SWITCH BY CLICKING TASKBAR BUTTON
     $( "#win_taskbar" ).on('click','.win_tb_button', function() {
         var button_id = $( this ).attr( "id" );
+        if(!button_id) return;
         var btnid_split = button_id.split("_"); // splits the titlebar id by _
         var window_number = btnid_split[3]; // put window number into variable
         switchTo(window_number);

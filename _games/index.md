@@ -2,6 +2,7 @@
 layout: default
 title: "Games"
 permalink: /games/
+icon: "/assets/img/programs24.png"
 desc: "Playable Windows 95 games on this site: Minesweeper, Pac-Man, and Tetris."
 sidebar_exclude: true
 ---

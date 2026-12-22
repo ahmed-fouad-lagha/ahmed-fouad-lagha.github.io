@@ -2,6 +2,7 @@
 layout: default
 title: "Teaching & Mentorship"
 permalink: /teaching/
+icon: "/assets/img/help24.png"
 desc: "Courses taught and student mentorship by Ahmed Fouad Lagha at Eotvos Lorand University, covering data security, synthetic data evaluation, and stream data."
 ---
 

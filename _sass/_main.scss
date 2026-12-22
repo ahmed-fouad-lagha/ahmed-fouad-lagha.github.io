@@ -14,21 +14,6 @@ body {
     overflow: hidden;
 }
 
-.wrapper {
-    margin: auto;
-    margin-top: 40px;
-    margin-right: 20px;
-    margin-left: 20px;
-    background: #bfb8bf;
-    border: 2px solid;
-    border-color: #fff8ff #000000 #000000 #fff8ff;
-    padding: 2px 0;
-    float: left;
-    height: auto;
-    width: 300px;
-    min-height: 0;
-}
-
 .content {
     position: fixed;
     top: 24px;
@@ -552,7 +537,6 @@ ul.topbar {
         overflow: auto;
     }
 
-    .wrapper,
     .content {
         position: static;
         box-sizing: border-box;
@@ -560,13 +544,6 @@ ul.topbar {
         height: auto;
         margin: 12px 12px 48px;
         width: calc(100% - 24px);
-    }
-
-    .wrapper {
-        min-height: auto;
-    }
-
-    .content {
         min-height: 0;
     }
 

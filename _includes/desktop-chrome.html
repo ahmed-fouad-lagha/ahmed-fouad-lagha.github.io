@@ -7,6 +7,12 @@
     </button>
     <!-- Taskbar Buttons -->
     <div id="win_tb_placeholder">
+        {% if page.title %}
+        <span class="win_tb_button win_tb_button_active win_tb_page_button" aria-current="page" title="{{ page.title }}">
+            <span class="win_tb_icon"><img src="{{ page.icon | relative_url }}" alt=""></span>
+            <span class="win_tb_text">{{ page.title }}</span>
+        </span>
+        {% endif %}
     </div><!-- This is here to provide a target for the taskbar addition function -->
     <!-- System Tray -->
     <div id="win_systray">
