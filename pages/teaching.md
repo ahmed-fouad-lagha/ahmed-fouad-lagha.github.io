@@ -1,21 +1,25 @@
 ---
 layout: default
-title: "Teaching & Mentorship"
+title: "Teaching"
 permalink: /teaching/
 icon: "/assets/img/help24.png"
-desc: "Courses taught and student mentorship by Ahmed Fouad Lagha at Eotvos Lorand University, covering data security, synthetic data evaluation, and stream data."
+desc: "Courses taught by Ahmed Fouad Lagha at Eotvos Lorand University, including Data Science Lab I and Introduction to Data Security Practicum."
 ---
 
-## Teaching
-
-* [Introduction to Data Security Practicum](https://elte-dsed.github.io/Intro-Data-Security/) &mdash; Spring 2025-2026, ELTE
-
-## Mentorship
-
-* Open Source Technologies / Stream Data &mdash; Fall 2026-2027, ELTE
-    * Real-Time Synthetic Data Quality and Privacy Monitoring
-    * Synthetic Time-Series Analytics and Real-Time Monitoring
-
-* Data Science Lab I &mdash; Fall 2026-2027, ELTE
-    * Evaluation of Synthetic Tabular Data (Student: Sharon Jepngetich)
-    * Privacy Evaluation of Synthetic Data (Student: Grace Mbira)
+<ul>
+    <li class="honor_li">
+        <span class="honor_title">Data Science Lab I</span>
+        &mdash; <span class="honor_content">IPM-22fatDSLAB1 15, ELTE</span>
+        <span class="honor_year">2026/27/1</span>
+    </li>
+    <li class="honor_li">
+        <span class="honor_title">Data Science Lab I</span>
+        &mdash; <span class="honor_content">IPM-22fatDSLAB1 17, ELTE</span>
+        <span class="honor_year">2025/26/2</span>
+    </li>
+    <li class="honor_li">
+        <span class="honor_title"><a href="https://elte-dsed.github.io/Intro-Data-Security/" target="_blank" rel="noopener noreferrer">Introduction to Data Security Practicum</a></span>
+        &mdash; <span class="honor_content">IPM-24ATIDSG 1, ELTE</span>
+        <span class="honor_year">2025/26/2</span>
+    </li>
+</ul>
