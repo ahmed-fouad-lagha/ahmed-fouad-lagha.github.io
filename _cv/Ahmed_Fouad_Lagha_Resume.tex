@@ -9,12 +9,15 @@
 \usepackage{accsupp}
 \usepackage{enumitem}
 \usepackage[explicit]{titlesec}
-\usepackage{ulem}
+\usepackage[normalem]{ulem}
 
+% Clean Unicode text extraction for ATS parsers
 \input{glyphtounicode}
 \pdfgentounicode=1
 
+% Theme
 \definecolor{highlight}{RGB}{61, 90, 128}
+\pagestyle{empty}
 
 % Section formatting
 \titleformat{\section}{\color{highlight}\scshape\raggedright\large}{}{0em}{#1~\hrulefill}
@@ -22,47 +25,78 @@
 \titleformat{\subsection}{\bfseries}{}{0em}{#1}[]
 \titlespacing*{\subsection}{0em}{0.5em}{0.15em}
 
-% Tight itemize
+% Compact bullet lists
 \setlist[itemize]{align=parleft, left=0pt..1em, itemsep=1pt, parsep=0pt, topsep=1.5pt}
 
-% PDF metadata (helps ATS parsers and document properties)
+% Personal metadata (single source of truth)
+\newcommand{\cvname}{Ahmed Fouad Lagha}
+\newcommand{\cvrole}{AI / ML Engineer}
+\newcommand{\cvphone}{+36 20 543 8281}
+\newcommand{\cvcity}{Budapest, Hungary}
+\newcommand{\cvemail}{ahmed.lagha@inf.elte.hu}
+\newcommand{\cvweb}{ahmed-fouad-lagha.github.io}
+\newcommand{\cvgithub}{ahmed-fouad-lagha}
+\newcommand{\cvlinkedin}{ahmed-fouad-lagha}
+
+% PDF metadata
 \hypersetup{
-    pdftitle={Ahmed Fouad Lagha - Resume},
-    pdfauthor={Ahmed Fouad Lagha},
-    pdfsubject={AI / ML Engineer and PhD Researcher in Privacy-Preserving Machine Learning},
+    pdftitle={\cvname{} - Resume},
+    pdfauthor={\cvname},
+    pdfsubject={\cvrole{} and PhD Researcher in Privacy-Preserving Machine Learning},
     pdfkeywords={AI Engineer, Machine Learning Engineer, RAG, Evals, Guardrails, Structured Output, pgvector, privacy-preserving machine learning, differential privacy, DP-SGD, PyTorch, FastAPI}
 }
 
-\pagestyle{empty}
-
+% Reusable semantic macros
 \newcommand{\skills}[1]{\textbf{#1}}
 \newcommand{\aicon}[1]{\BeginAccSupp{method=escape,ActualText={}}#1\EndAccSupp{}}
+\newcommand{\extlink}[1]{\href{#1}{\aicon{\faIcon{external-link-alt}}}}
+\newcommand{\paperlink}[1]{\href{#1}{\aicon{\faIcon{file-alt}}}}
+\newcommand{\ghlink}[1]{\href{#1}{\aicon{\faGithub}}}
+\newcommand{\weblink}[1]{\href{#1}{\aicon{\faGlobe}}}
+
+\newcommand{\expentry}[4]{%
+    \subsection*{#1 | \mdseries #2 --- #3 \hfill \bfseries #4}%
+}
+\newcommand{\eduentry}[3]{%
+    \subsection*{#1 | \mdseries #2 \hfill #3}%
+}
+\newcommand{\projentry}[3]{%
+    \subsection*{#1 | \mdseries\textit{#2} \ #3}%
+}
+\newcommand{\certentry}[3]{%
+    \subsection*{#1 \mdseries --- #2 \hfill #3}%
+}
+\newcommand{\pubitem}[5]{%
+    \item \textbf{#1} \,#2 \hfill #3 \par {\small #4 --- \textit{#5}}%
+}
 
 \begin{document}
 \linespread{0.99}\selectfont
 
+% Header (in body for reliable ATS parsing)
 \noindent
 \begin{minipage}[b]{0.25\textwidth}
 \raggedright
-+36 20 543 8281 \\
-Budapest, Hungary \\
-\href{mailto:ahmed.lagha@inf.elte.hu}{ahmed.lagha@inf.elte.hu}
+\cvphone \\
+\cvcity \\
+\href{mailto:\cvemail}{\cvemail}
 \end{minipage}%
 \hfill
 \begin{minipage}[b]{0.42\textwidth}
 \centering
-{\Huge\bfseries Ahmed Fouad Lagha} \\[.25em]
-{\color{highlight}\Large AI / ML Engineer}
+{\Huge\bfseries \cvname} \\[.25em]
+{\color{highlight}\Large \cvrole}
 \end{minipage}%
 \hfill
 \begin{minipage}[b]{0.31\textwidth}
 \raggedleft
-\href{https://ahmed-fouad-lagha.github.io}{ahmed-fouad-lagha.github.io} \\
-\href{https://github.com/ahmed-fouad-lagha}{github.com/ahmed-fouad-lagha} \\
-\href{https://www.linkedin.com/in/ahmed-fouad-lagha}{linkedin.com/in/ahmed-fouad-lagha}
+\href{https://\cvweb}{\cvweb} \\
+\href{https://github.com/\cvgithub}{github.com/\cvgithub} \\
+\href{https://www.linkedin.com/in/\cvlinkedin}{linkedin.com/in/\cvlinkedin}
 \end{minipage}
 \vspace{4pt}
 
+% Summary & Technical Skills
 \noindent
 \begin{minipage}[t]{0.45\textwidth}
 \section{Summary}
@@ -81,20 +115,20 @@ AI / ML Engineer focused on building production LLM, RAG, and ML systems in Pyth
 
 \section{Professional Experience}
 
-\subsection{AI Engineer | \mdseries \href{https://sytira.com}{Sytira} --- Remote \hfill \bfseries Aug. 2026 -- Present}
+\expentry{AI Engineer}{\href{https://sytira.com}{Sytira}}{Remote}{Aug. 2026 -- Present}
 \begin{itemize}
-    \item Built RAG and AI-assisted reply workflows (PostgreSQL/\texttt{pgvector}, OpenAI) across 8 messaging channels (chat, email, WhatsApp)
+    \item Owned RAG and AI-assisted reply pipelines (PostgreSQL/\texttt{pgvector}, OpenAI) across 8 channels (chat, email, WhatsApp)
     \item Enforced plan feature gates, per-account AI credit metering, and IP throttling across 5 copilot and assistant LLM endpoints
     \item Engineered Rails 8.1, Sidekiq, and Vue 3 services with resilient webhook retry handling, lazy-loaded routes, and 5-language i18n
 \end{itemize}
 
-\subsection{Teaching Assistant | \mdseries Department of Data Science and Engineering, ELTE --- Budapest, Hungary \hfill \bfseries Feb. 2026 -- Present}
+\expentry{Teaching Assistant}{Department of Data Science and Engineering, ELTE}{Budapest, Hungary}{Feb. 2026 -- Present}
 \begin{itemize}
-    \item Teach \textit{Data Security Practicum}, designing and grading weekly labs across 3 core topics (adversarial ML, MIA, DP-SGD) \href{https://elte-dsed.github.io/Intro-Data-Security/}{\aicon{\faIcon{external-link-alt}}}
+    \item Teach \textit{Data Security Practicum}, designing and grading weekly labs across 3 core topics (adversarial ML, MIA, DP-SGD) \extlink{https://elte-dsed.github.io/Intro-Data-Security/}
     \item Supervise MSc student teams across 2 semesters of \textit{Data Science Lab I} on applied ML projects with partners
 \end{itemize}
 
-\subsection{Software Engineer | \mdseries RayaneBio --- Algeria \hfill \bfseries Oct. 2024 -- Apr. 2025}
+\expentry{Software Engineer}{RayaneBio}{Algeria}{Oct. 2024 -- Apr. 2025}
 \begin{itemize}
     \item Built an e-commerce platform (Next.js, TypeScript, Supabase/PostgreSQL) with catalog, cart, wishlist, and EN/FR i18n
     \item Implemented Google OAuth, role-based PostgreSQL RLS (4 CRUD policies), Resend emails, and an admin panel with cloud uploads
@@ -103,34 +137,32 @@ AI / ML Engineer focused on building production LLM, RAG, and ML systems in Pyth
 
 \section{Publications}
 \begin{itemize}[itemsep=4pt]
-    \item \textbf{CASPER: Contextual Anonymized Synthetic Prototypes for Enhanced Retrieval in Medical Information Systems} \,\href{https://doi.org/10.1007/978-3-032-45367-9_6}{\aicon{\faIcon{file-alt}}} \href{https://github.com/ahmed-fouad-lagha/CASPER}{\aicon{\faGithub}} \hfill 2026 \par {\small \uline{Ahmed Fouad Lagha}, Loubna Seddiki, Oumaima Araar, Imre Lend\'ak --- \textit{IDEAL 2026, Main Track (Springer LNCS)}}
-    \item \textbf{Context-Aware Access Control for IoT Devices Using Two-Role LLM Reasoning: A Security Evaluation} \,\href{https://ceur-ws.org/Vol-4323/paper36.pdf}{\aicon{\faIcon{file-alt}}} \href{https://github.com/ahmed-fouad-lagha/IoT-Access-Sentinel}{\aicon{\faGithub}} \hfill 2026 \par {\small \uline{Ahmed Fouad Lagha}, Loubna Seddiki, Oumaima Araar, Imre Lend\'ak --- \textit{ITAT 2026, Workshop on Applied Security (WAS), CEUR-WS}}
-    \item \textbf{A Survey of IoMT Datasets: Availability, Applications, and Research Insights} \,\href{https://doi.org/10.1109/ICCC68994.2026.11511640}{\aicon{\faIcon{file-alt}}} \hfill 2026 \par {\small Loubna Seddiki, \uline{Ahmed Fouad Lagha}, Imre Lend\'ak --- \textit{IEEE ICCC 2026}}
+    \pubitem{CASPER: Contextual Anonymized Synthetic Prototypes for Enhanced Retrieval in Medical Information Systems}{\paperlink{https://doi.org/10.1007/978-3-032-45367-9_6} \ghlink{https://github.com/ahmed-fouad-lagha/CASPER}}{2026}{\uline{Ahmed Fouad Lagha}, Loubna Seddiki, Oumaima Araar, Imre Lend\'ak}{IDEAL 2026, Main Track (Springer LNCS)}
+    \pubitem{Context-Aware Access Control for IoT Devices Using Two-Role LLM Reasoning: A Security Evaluation}{\paperlink{https://ceur-ws.org/Vol-4323/paper36.pdf} \ghlink{https://github.com/ahmed-fouad-lagha/IoT-Access-Sentinel}}{2026}{\uline{Ahmed Fouad Lagha}, Loubna Seddiki, Oumaima Araar, Imre Lend\'ak}{ITAT 2026, Workshop on Applied Security (WAS), CEUR-WS}
+    \pubitem{A Survey of IoMT Datasets: Availability, Applications, and Research Insights}{\paperlink{https://doi.org/10.1109/ICCC68994.2026.11511640}}{2026}{Loubna Seddiki, \uline{Ahmed Fouad Lagha}, Imre Lend\'ak}{IEEE ICCC 2026}
 \end{itemize}
 
 \section{Education}
 
-\subsection{PhD in Informatics | \mdseries E\"otv\"os Lor\'and University, Hungary \hfill Sep. 2025 -- Expected 2029}
-
-\subsection{M.Sc. in Artificial Intelligence | \mdseries University of Khenchela, Algeria (GPA: 17.6/20 $\cdot$ Ranked 1st of 95) \hfill Sep. 2023 -- Jun. 2025}
-
-\subsection{B.Sc. in Computer Science | \mdseries University of Khenchela, Algeria (GPA: 16.2/20 $\cdot$ Ranked 1st of 120) \hfill Sep. 2020 -- Jun. 2023}
+\eduentry{PhD in Informatics}{E\"otv\"os Lor\'and University, Hungary}{Sep. 2025 -- Expected 2029}
+\eduentry{M.Sc. in Artificial Intelligence}{University of Khenchela, Algeria (GPA: 17.6/20 $\cdot$ Ranked 1st of 95)}{Sep. 2023 -- Jun. 2025}
+\eduentry{B.Sc. in Computer Science}{University of Khenchela, Algeria (GPA: 16.2/20 $\cdot$ Ranked 1st of 120)}{Sep. 2020 -- Jun. 2023}
 
 \section{Projects}
 
-\subsection{Tabular Polygraph | \mdseries\textit{Python, PyTorch, XGBoost, Scikit-learn, Pandas, CI/CD} \ \href{https://github.com/ahmed-fouad-lagha/tabular-polygraph}{\aicon{\faGithub}}}
+\projentry{Tabular Polygraph}{Python, PyTorch, XGBoost, Scikit-learn, Pandas, CI/CD}{\ghlink{https://github.com/ahmed-fouad-lagha/tabular-polygraph}}
 \begin{itemize}
     \item Engineered a 3-layer row-level auditing package (HIF) with conformal calibration (5\% target FRR) for synthetic tables
     \item Benchmarked 5 tabular generators (CTGAN, TVAE, TabDDPM, Copulas) with fidelity reports, pytest, and GitHub CI
 \end{itemize}
 
-\subsection{Vellum | \mdseries\textit{Next.js, TypeScript, FastAPI, Groq Llama 3.3, WebSockets, Stripe} \ \href{https://www.myvellum.me}{\aicon{\faGlobe}}}
+\projentry{Vellum}{Next.js, TypeScript, FastAPI, Groq Llama 3.3, WebSockets, Stripe}{\weblink{https://www.myvellum.me}}
 \begin{itemize}
     \item Shipped a full-stack LLM platform converting voice and text interviews into formatted PDF life-story books
     \item Delivered real-time WebSocket chat, Stripe billing, EN/FR i18n, CI/CD, and a 120-test automated suite for reliable releases
 \end{itemize}
 
-\subsection{EVA (\'Ecole Virtuelle Alg\'erienne) | \mdseries\textit{Next.js, React, Tailwind CSS, i18n, Sentry, Vercel} \ \href{https://eva-web-snowy.vercel.app}{\aicon{\faGlobe}}}
+\projentry{EVA (\'Ecole Virtuelle Alg\'erienne)}{Next.js, React, Tailwind CSS, i18n, Sentry, Vercel}{\weblink{https://eva-web-snowy.vercel.app}}
 \begin{itemize}
     \item Launched a 3-language (EN/FR/AR, full RTL) e-learning platform aligned with the national BEM/BAC curriculum
     \item Built structured learning paths, Sentry monitoring, and offline voucher-code payments to expand access for unbanked students
@@ -138,13 +170,10 @@ AI / ML Engineer focused on building production LLM, RAG, and ML systems in Pyth
 
 \section{Certifications \& Awards}
 
-\subsection{Stipendium Hungaricum Scholarship \mdseries --- Fully funded PhD studies at ELTE \hfill Sep. 2025}
-
-\subsection{2nd Place Starthon'25 Hackathon \mdseries --- University of El Oued, Algeria \hfill Apr. 2025}
-
-\subsection{Software Engineering (Back-end Specialization) \mdseries --- ALX Africa \href{https://savanna.alxafrica.com/certificates/yNTLX6BYHR}{\aicon{\faIcon{external-link-alt}}} \hfill Feb. 2025}
-
-\subsection{AI Career Essentials \mdseries --- ALX AiCE \href{https://savanna.alxafrica.com/certificates/YEM9LC5BNm}{\aicon{\faIcon{external-link-alt}}} \hfill Jul. 2024}
+\certentry{Stipendium Hungaricum Scholarship}{Fully funded PhD studies at ELTE}{Sep. 2025}
+\certentry{2nd Place Starthon'25 Hackathon}{University of El Oued, Algeria}{Apr. 2025}
+\certentry{Software Engineering (Back-end Specialization)}{ALX Africa \extlink{https://savanna.alxafrica.com/certificates/yNTLX6BYHR}}{Feb. 2025}
+\certentry{AI Career Essentials}{ALX AiCE \extlink{https://savanna.alxafrica.com/certificates/YEM9LC5BNm}}{Jul. 2024}
 
 \section{Languages}
 
