@@ -8,18 +8,12 @@ desc: "Courses taught by Ahmed Fouad Lagha at Eotvos Lorand University, includin
 
 <ul>
     <li class="honor_li">
-        <span class="honor_title">Data Science Lab I</span>
-        &mdash; <span class="honor_content">IPM-22fatDSLAB1 15, ELTE</span>
-        <span class="honor_year">2026/27/1</span>
+        <strong>Fall 2026</strong>, IPM-22fatDSLAB1 15: Data Science Lab I (graduate, ELTE)
     </li>
     <li class="honor_li">
-        <span class="honor_title">Data Science Lab I</span>
-        &mdash; <span class="honor_content">IPM-22fatDSLAB1 17, ELTE</span>
-        <span class="honor_year">2025/26/2</span>
+        <strong>Spring 2026</strong>, IPM-22fatDSLAB1 17: Data Science Lab I (graduate, ELTE)
     </li>
     <li class="honor_li">
-        <span class="honor_title"><a href="https://elte-dsed.github.io/Intro-Data-Security/" target="_blank" rel="noopener noreferrer">Introduction to Data Security Practicum</a></span>
-        &mdash; <span class="honor_content">IPM-24ATIDSG 1, ELTE</span>
-        <span class="honor_year">2025/26/2</span>
+        <strong>Spring 2026</strong>, IPM-24ATIDSG 1: <a href="https://elte-dsed.github.io/Intro-Data-Security/" target="_blank" rel="noopener noreferrer">Introduction to Data Security Practicum</a> (graduate, ELTE)
     </li>
 </ul>
